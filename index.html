@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>JJ-LUV 💕</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: 'Noto Sans KR', sans-serif; background: #f5f0eb; display: flex; justify-content: center; min-height: 100vh; }
+.app { background: #fdf6f0; width: 100%; max-width: 430px; min-height: 100vh; position: relative; color: #111; }
+
+/* TAB BAR */
+.tab-bar { display: flex; background: #fff; border-top: 0.5px solid #ede0d4; position: fixed; bottom: 0; width: 100%; max-width: 430px; z-index: 50; }
+.tab-btn { flex: 1; padding: 10px 4px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: none; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; }
+.tab-btn .tab-emoji { font-size: 22px; line-height: 1; }
+.tab-btn .tab-label { font-size: 10px; color: #bba898; font-weight: 500; }
+.tab-btn.active .tab-label { color: #c4837a; }
+
+/* SCREENS */
+.screen { display: none; padding: 0 0 72px 0; }
+.screen.active { display: block; }
+
+/* WEATHER */
+.weather-row { display: grid; grid-template-columns: 1fr 1fr; }
+.weather-card { padding: 16px 14px 12px; background: #fff5f0; }
+.weather-card:first-child { border-right: 0.5px solid #ede0d4; }
+.wc-label { font-size: 10px; color: #555; margin-bottom: 4px; font-weight: 500; }
+.wc-time { font-size: 24px; font-weight: 700; color: #c4837a; line-height: 1.1; margin-top: 2px; }
+.wc-date { font-size: 10px; color: #444; margin-top: 2px; }
+.wc-weather { font-size: 11px; color: #333; margin-top: 5px; }
+
+/* D-DAY */
+.dday-section { margin: 14px 16px; background: #fff; border-radius: 16px; border: 0.5px solid #ede0d4; padding: 16px; }
+.dday-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.dday-title { font-size: 13px; color: #111; font-weight: 700; }
+.dday-edit { font-size: 11px; color: #c4837a; background: none; border: none; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; }
+.dday-main { text-align: center; padding: 4px 0 2px; }
+.dday-label { font-size: 13px; color: #555; font-weight: 500; margin-bottom: 4px; }
+.dday-count { font-size: 46px; font-weight: 700; color: #c4837a; line-height: 1.1; }
+.dday-sub { font-size: 11px; color: #888; margin-top: 4px; }
+
+/* CALENDAR */
+.cal-section { margin: 0 16px 14px; background: #fff; border-radius: 16px; border: 0.5px solid #ede0d4; padding: 14px; }
+.cal-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.cal-month { font-size: 15px; font-weight: 700; color: #111; }
+.cal-nav-btn { background: none; border: none; color: #bba898; cursor: pointer; font-size: 22px; padding: 0 6px; line-height: 1; }
+.cal-dow { display: grid; grid-template-columns: repeat(7,1fr); text-align: center; margin-bottom: 6px; }
+.cal-dow span { font-size: 10px; color: #888; padding: 2px 0; font-weight: 500; }
+.cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; }
+.cal-day { position: relative; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; color: #111; cursor: pointer; border-radius: 50%; user-select: none; }
+.cal-day.empty { pointer-events: none; }
+.cal-day.today { background: #fff0ec; color: #c4837a; font-weight: 700; }
+.cal-dots { display: flex; gap: 2px; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); }
+.cal-dot { width: 4px; height: 4px; border-radius: 50%; flex-shrink: 0; }
+.cal-legend { display: flex; gap: 12px; margin-top: 10px; justify-content: center; }
+.legend-item { display: flex; align-items: center; gap: 4px; font-size: 10px; color: #333; font-weight: 500; }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* MEMO */
+.memo-section { margin: 0 16px 14px; }
+.memo-title { font-size: 20px; margin-bottom: 8px; }
+.memo-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.memo-box { background: #fff; border-radius: 14px; border: 0.5px solid #ede0d4; padding: 12px; }
+.memo-box-label { font-size: 11px; color: #222; margin-bottom: 6px; font-weight: 700; }
+.memo-textarea { width: 100%; border: none; background: transparent; font-size: 13px; color: #111; font-family: 'Noto Sans KR', sans-serif; resize: none; outline: none; min-height: 56px; line-height: 1.6; }
+.memo-textarea::placeholder { color: #ccc; }
+.memo-readonly { font-size: 13px; color: #111; line-height: 1.6; min-height: 56px; }
+
+/* ALBUM */
+.page-header { padding: 20px 16px 12px; display: flex; justify-content: space-between; align-items: center; }
+.page-header h2 { font-size: 20px; color: #111; font-weight: 700; }
+.btn-add { background: #c4837a; color: #fff; border: none; border-radius: 20px; padding: 8px 16px; font-size: 12px; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; font-weight: 500; }
+.album-list { padding: 0 16px; display: flex; flex-direction: column; gap: 14px; }
+.album-card { background: #fff; border-radius: 16px; border: 0.5px solid #ede0d4; overflow: hidden; }
+.album-card-title-bar { padding: 12px 14px 4px; font-size: 15px; color: #111; font-weight: 700; }
+.album-card-date { padding: 0 14px 10px; font-size: 11px; color: #888; }
+.photos-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; }
+.photo-item { position: relative; aspect-ratio: 1; overflow: hidden; background: #fde8e0; cursor: pointer; }
+.photo-item img { width: 100%; height: 100%; object-fit: cover; }
+.photo-item.empty { display: flex; align-items: center; justify-content: center; font-size: 24px; color: #e0c0b8; }
+.album-card-footer { padding: 8px 14px 12px; display: flex; justify-content: space-between; align-items: center; }
+.album-photo-count { font-size: 11px; color: #888; }
+.btn-dl { font-size: 11px; color: #c4837a; background: none; border: none; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; }
+
+/* UPLOAD AREA */
+.upload-drop { border: 1.5px dashed #e0c0b8; border-radius: 14px; margin: 0 16px 16px; padding: 28px; text-align: center; cursor: pointer; }
+.upload-drop p { font-size: 12px; color: #888; margin-top: 8px; }
+.upload-drop input { display: none; }
+.upload-progress { margin: 0 16px 10px; font-size: 12px; color: #c4837a; text-align: center; display: none; }
+
+/* BUDGET */
+.budget-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px 14px; }
+.bsum-card { background: #fff; border-radius: 14px; border: 0.5px solid #ede0d4; padding: 14px 12px; }
+.bsum-label { font-size: 10px; color: #555; margin-bottom: 4px; font-weight: 500; }
+.bsum-amount { font-size: 18px; font-weight: 700; }
+.bsum-amount.income { color: #5588bb; }
+.bsum-amount.expense { color: #c4837a; }
+.bsum-amount.balance { color: #5a9a5a; }
+.bsum-amount.minus { color: #c4837a; }
+.balance-full { grid-column: span 2; }
+.budget-btns { margin: 0 16px 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.badd-btn { padding: 12px; border: none; border-radius: 14px; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; font-family: 'Noto Sans KR', sans-serif; font-weight: 500; }
+.badd-income { background: #e8f0fc; color: #5588bb; }
+.badd-expense { background: #fff0ec; color: #c4837a; }
+.budget-log { padding: 0 16px; }
+.blog-title { font-size: 12px; color: #333; margin-bottom: 10px; font-weight: 500; }
+.blog-item { background: #fff; border-radius: 14px; border: 0.5px solid #ede0d4; padding: 12px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+.blog-left .blog-memo { font-size: 13px; color: #111; font-weight: 500; }
+.blog-left .blog-date { font-size: 10px; color: #888; margin-top: 2px; }
+.blog-amount { font-size: 15px; font-weight: 700; }
+.blog-amount.income { color: #5588bb; }
+.blog-amount.expense { color: #c4837a; }
+
+/* MODAL */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.25); z-index: 200; align-items: flex-end; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal-sheet { background: #fff; border-radius: 20px 20px 0 0; padding: 20px 20px 36px; width: 100%; max-width: 430px; }
+.modal-handle { width: 40px; height: 4px; background: #e0c0b8; border-radius: 2px; margin: 0 auto 18px; }
+.modal-title { font-size: 16px; color: #111; margin-bottom: 14px; font-weight: 700; }
+.modal-input { width: 100%; padding: 11px 13px; border: 0.5px solid #ede0d4; border-radius: 10px; font-size: 14px; font-family: 'Noto Sans KR', sans-serif; color: #111; background: #fdf6f0; outline: none; margin-bottom: 10px; }
+.modal-confirm { width: 100%; padding: 14px; background: #c4837a; color: #fff; border: none; border-radius: 14px; font-size: 14px; font-family: 'Noto Sans KR', sans-serif; cursor: pointer; margin-top: 4px; font-weight: 500; }
+
+/* CALENDAR MODAL */
+.cal-event-btns { display: flex; flex-direction: column; gap: 10px; }
+.cal-event-btn { padding: 13px; border: 0.5px solid #ede0d4; border-radius: 12px; font-size: 14px; font-family: 'Noto Sans KR', sans-serif; cursor: pointer; background: #fff; display: flex; align-items: center; gap: 10px; color: #111; }
+.cal-event-btn.active { font-weight: 700; }
+.cal-event-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.cal-event-btn.delete-btn { color: #c4837a; border-color: #fde0d8; background: #fff8f6; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 20px; border-radius: 20px; font-size: 13px; z-index: 300; display: none; white-space: nowrap; }
+
+/* SYNC INDICATOR */
+.sync-dot { width: 6px; height: 6px; border-radius: 50%; background: #88bb88; display: inline-block; margin-left: 6px; }
+.sync-dot.syncing { background: #f0a040; animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+/* LIGHTBOX */
+.lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 500; align-items: center; justify-content: center; }
+.lightbox.open { display: flex; }
+.lightbox img { max-width: 95vw; max-height: 90vh; object-fit: contain; border-radius: 8px; }
+.lightbox-close { position: absolute; top: 20px; right: 20px; color: #fff; font-size: 30px; cursor: pointer; background: none; border: none; line-height: 1; }
+.lightbox-dl { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); background: #c4837a; color: #fff; border: none; border-radius: 20px; padding: 10px 24px; font-size: 14px; cursor: pointer; font-family: 'Noto Sans KR', sans-serif; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- SCREEN 1: HOME -->
+  <div class="screen active" id="s1">
+    <div class="weather-row">
+      <div class="weather-card">
+        <div class="wc-label">💙 J · 서울</div>
+        <div class="wc-time" id="time-j">--:--</div>
+        <div class="wc-date" id="date-j">--</div>
+        <div class="wc-weather" id="weather-j">날씨 로딩 중...</div>
+      </div>
+      <div class="weather-card" style="text-align:right;">
+        <div class="wc-label" style="text-align:right;">JJ · 타이베이 🌸</div>
+        <div class="wc-time" id="time-jj">--:--</div>
+        <div class="wc-date" id="date-jj">--</div>
+        <div class="wc-weather" id="weather-jj" style="text-align:right;">날씨 로딩 중...</div>
+      </div>
+    </div>
+
+    <div class="dday-section">
+      <div class="dday-header">
+        <span class="dday-title">💌 우리 지금 만나, 당장 만나</span>
+        <button class="dday-edit" onclick="openDdayModal()">날짜 설정</button>
+      </div>
+      <div class="dday-main">
+        <div class="dday-label" id="dday-label">다음은 오키나와!</div>
+        <div class="dday-count" id="dday-count">D-?</div>
+        <div class="dday-sub" id="dday-date-sub">날짜를 설정해주세요</div>
+      </div>
+    </div>
+
+    <div class="cal-section">
+      <div class="cal-nav">
+        <button class="cal-nav-btn" onclick="changeMonth(-1)">‹</button>
+        <div class="cal-month" id="cal-month-label"></div>
+        <button class="cal-nav-btn" onclick="changeMonth(1)">›</button>
+      </div>
+      <div class="cal-dow">
+        <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="cal-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#c4837a;"></div>J</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#7aa4c4;"></div>JJ</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#88bb88;"></div>우리</div>
+      </div>
+    </div>
+
+    <div class="memo-section">
+      <div class="memo-title">💬</div>
+      <div class="memo-row">
+        <div class="memo-box">
+          <div class="memo-box-label">J 🌸</div>
+          <textarea class="memo-textarea" id="memo-j" placeholder="오늘 하루 어땠어?" oninput="saveMemo('j', this.value)"></textarea>
+        </div>
+        <div class="memo-box">
+          <div class="memo-box-label">JJ 💙</div>
+          <div class="memo-readonly" id="memo-jj-display">--</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: ALBUM -->
+  <div class="screen" id="s2">
+    <div class="page-header">
+      <h2>📸 우리의 추억 앨범</h2>
+      <button class="btn-add" onclick="openNewAlbumModal()">+ 앨범 추가</button>
+    </div>
+    <div id="upload-progress" class="upload-progress">업로드 중... ⏳</div>
+    <div class="album-list" id="album-list">
+      <div style="text-align:center; padding:40px; font-size:13px; color:#bbb;">앨범이 없어요 💕<br>첫 앨범을 만들어보세요!</div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: BUDGET -->
+  <div class="screen" id="s3">
+    <div class="page-header">
+      <h2>💰 데이트 통장</h2>
+    </div>
+    <div class="budget-summary">
+      <div class="bsum-card"><div class="bsum-label">총 입금</div><div class="bsum-amount income" id="b-income">₩0</div></div>
+      <div class="bsum-card"><div class="bsum-label">총 지출</div><div class="bsum-amount expense" id="b-expense">₩0</div></div>
+      <div class="bsum-card balance-full"><div class="bsum-label">잔액</div><div class="bsum-amount balance" id="b-balance">₩0</div></div>
+    </div>
+    <div class="budget-btns">
+      <button class="badd-btn badd-income" onclick="openBudgetModal('income')">+ 입금 기록</button>
+      <button class="badd-btn badd-expense" onclick="openBudgetModal('expense')">− 지출 기록</button>
+    </div>
+    <div class="budget-log">
+      <div class="blog-title">거래 내역</div>
+      <div id="budget-log-list"><div style="text-align:center;padding:20px;font-size:13px;color:#aaa;">아직 기록이 없어요 💕</div></div>
+    </div>
+  </div>
+
+  <!-- TAB BAR -->
+  <div class="tab-bar">
+    <button class="tab-btn active" id="tab1" onclick="showScreen(1)"><span class="tab-emoji">🏠</span><span class="tab-label">홈</span></button>
+    <button class="tab-btn" id="tab2" onclick="showScreen(2)"><span class="tab-emoji">📸</span><span class="tab-label">앨범</span></button>
+    <button class="tab-btn" id="tab3" onclick="showScreen(3)"><span class="tab-emoji">💰</span><span class="tab-label">통장</span></button>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="dday-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">💌 만나는 날 설정</div>
+    <input class="modal-input" type="text" id="dday-name-input" placeholder="예) 다음은 오키나와!">
+    <input class="modal-input" type="date" id="dday-input">
+    <button class="modal-confirm" onclick="saveDday()">설정 완료</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="album-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="album-modal-title">📸 새 앨범 만들기</div>
+    <input class="modal-input" type="text" id="album-title-input" placeholder="앨범 제목 (예: 오키나와 여행 💕)">
+    <label class="upload-drop" for="photo-upload-input">
+      <div style="font-size:32px;">📷</div>
+      <p>사진을 탭해서 업로드하세요<br><span style="font-size:11px;color:#bbb;">여러 장 선택 가능해요</span></p>
+      <input type="file" id="photo-upload-input" multiple accept="image/*" onchange="handlePhotoSelect(this)">
+    </label>
+    <div id="selected-count" style="font-size:12px;color:#c4837a;text-align:center;margin-bottom:10px;display:none;"></div>
+    <button class="modal-confirm" onclick="saveAlbum()">앨범 만들기</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="budget-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="budget-modal-title">💙 입금 기록</div>
+    <input class="modal-input" type="number" id="budget-amount" placeholder="금액 (원)">
+    <input class="modal-input" type="text" id="budget-memo-input" placeholder="메모 (예: 6월 데이트 적금 💕)">
+    <button class="modal-confirm" onclick="saveBudget()">저장</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="cal-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="cal-modal-date"></div>
+    <div class="cal-event-btns">
+      <button class="cal-event-btn" id="btn-j-evt" onclick="toggleCalEvent('j')">
+        <div class="cal-event-dot" style="background:#c4837a;"></div> J의 일정 🌸
+      </button>
+      <button class="cal-event-btn" id="btn-jj-evt" onclick="toggleCalEvent('jj')">
+        <div class="cal-event-dot" style="background:#7aa4c4;"></div> JJ의 일정 💙
+      </button>
+      <button class="cal-event-btn" id="btn-us-evt" onclick="toggleCalEvent('together')">
+        <div class="cal-event-dot" style="background:#88bb88;"></div> 우리 함께 💚
+      </button>
+      <button class="cal-event-btn delete-btn" onclick="deleteCalEvents()">🗑 이 날 일정 모두 삭제</button>
+    </div>
+    <button class="modal-confirm" onclick="closeModal('cal-modal')" style="margin-top:14px;">완료</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightbox-img" src="" alt="">
+  <button class="lightbox-dl" onclick="downloadPhoto()">⬇️ 저장</button>
+</div>
+
+<!-- FIREBASE -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc, onSnapshot, collection, addDoc, getDocs, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCKJ6D9QYUm2FFyI5IqpWP4JMiCondlabE",
+  authDomain: "jj-luv.firebaseapp.com",
+  projectId: "jj-luv",
+  storageBucket: "jj-luv.firebasestorage.app",
+  messagingSenderId: "840489690156",
+  appId: "1:840489690156:web:2475be6ceed2cd7ab61d89"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const db = getFirestore(firebaseApp);
+
+const CLOUDINARY_CLOUD = "dj2eiidns";
+const CLOUDINARY_PRESET = "jj-luv-upload";
+
+// ─── STATE ───
+let calYear, calMonth, calEvents = {}, currentCalKey = "";
+let currentBudgetType = "income";
+let selectedPhotos = [];
+let currentLightboxUrl = "";
+
+const now = new Date();
+calYear = now.getFullYear();
+calMonth = now.getMonth();
+
+// ─── UTILS ───
+function pad(n){ return String(n).padStart(2,"0"); }
+function showToast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.style.display="block"; setTimeout(()=>t.style.display="none",2500); }
+function closeModal(id){ document.getElementById(id).classList.remove("open"); }
+
+window.showScreen = function(n){
+  [1,2,3].forEach(i=>{
+    document.getElementById("s"+i).classList.toggle("active",i===n);
+    document.getElementById("tab"+i).classList.toggle("active",i===n);
+  });
+};
+
+// ─── CLOCKS ───
+function updateClocks(){
+  const utcMs = Date.now() + new Date().getTimezoneOffset()*60000;
+  const seoulMs = utcMs + 9*3600000;
+  const taipeiMs = utcMs + 8*3600000;
+  function fmt(ms){
+    const d=new Date(ms);
+    const days=["일","월","화","수","목","금","토"];
+    return { time:pad(d.getHours())+":"+pad(d.getMinutes()), date:(d.getMonth()+1)+"월 "+d.getDate()+"일 ("+days[d.getDay()]+")" };
+  }
+  const j=fmt(seoulMs), jj=fmt(taipeiMs);
+  document.getElementById("time-j").textContent=j.time;
+  document.getElementById("date-j").textContent=j.date;
+  document.getElementById("time-jj").textContent=jj.time;
+  document.getElementById("date-jj").textContent=jj.date;
+}
+updateClocks();
+setInterval(updateClocks, 10000);
+
+// ─── WEATHER ───
+async function loadWeather(){
+  try {
+    const [sr,tr] = await Promise.all([
+      fetch("https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978&current_weather=true"),
+      fetch("https://api.open-meteo.com/v1/forecast?latitude=25.0330&longitude=121.5654&current_weather=true")
+    ]);
+    const s=await sr.json(), t=await tr.json();
+    const c2e=c=>c<=1?"☀️":c<=3?"⛅":c<=48?"☁️":c<=67?"🌧️":c<=77?"🌨️":"⛈️";
+    document.getElementById("weather-j").textContent=c2e(s.current_weather.weathercode)+" "+Math.round(s.current_weather.temperature)+"°C";
+    document.getElementById("weather-jj").textContent=c2e(t.current_weather.weathercode)+" "+Math.round(t.current_weather.temperature)+"°C";
+  } catch(e){}
+}
+loadWeather();
+
+// ─── D-DAY (Firebase) ───
+const ddayRef = doc(db,"shared","dday");
+onSnapshot(ddayRef, snap=>{
+  if(snap.exists()){
+    const d=snap.data();
+    document.getElementById("dday-label").textContent=d.name||"다음은 오키나와!";
+    if(d.date){
+      const today=new Date(); today.setHours(0,0,0,0);
+      const target=new Date(d.date); target.setHours(0,0,0,0);
+      const diff=Math.round((target-today)/86400000);
+      document.getElementById("dday-count").textContent=diff>0?"D-"+diff:diff===0?"D-DAY":"D+"+Math.abs(diff);
+      document.getElementById("dday-date-sub").textContent=d.date.replace(/-/g,".");
+    }
+  }
+});
+
+window.openDdayModal = function(){
+  document.getElementById("dday-modal").classList.add("open");
+};
+window.saveDday = async function(){
+  const name=document.getElementById("dday-name-input").value||"다음은 오키나와!";
+  const date=document.getElementById("dday-input").value;
+  if(!date){ showToast("날짜를 선택해주세요!"); return; }
+  await setDoc(ddayRef,{name,date});
+  closeModal("dday-modal");
+  showToast("디데이 설정 완료 💕");
+};
+
+// ─── CALENDAR (Firebase) ───
+const calRef = doc(db,"shared","calendar");
+onSnapshot(calRef, snap=>{
+  if(snap.exists()) calEvents=snap.data();
+  else calEvents={};
+  renderCalendar();
+});
+
+window.changeMonth = function(d){
+  calMonth+=d;
+  if(calMonth<0){calMonth=11;calYear--;}
+  if(calMonth>11){calMonth=0;calYear++;}
+  renderCalendar();
+};
+
+function renderCalendar(){
+  const months=["1월","2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월"];
+  document.getElementById("cal-month-label").textContent=calYear+"년 "+months[calMonth];
+  const grid=document.getElementById("cal-grid"); grid.innerHTML="";
+  const first=new Date(calYear,calMonth,1).getDay();
+  const dim=new Date(calYear,calMonth+1,0).getDate();
+  const today=new Date();
+  for(let i=0;i<first;i++){const el=document.createElement("div");el.className="cal-day empty";grid.appendChild(el);}
+  for(let d=1;d<=dim;d++){
+    const el=document.createElement("div"); el.className="cal-day";
+    if(calYear===today.getFullYear()&&calMonth===today.getMonth()&&d===today.getDate()) el.classList.add("today");
+    const key=`${calYear}-${pad(calMonth+1)}-${pad(d)}`;
+    const evts=calEvents[key]||[];
+    const span=document.createElement("span"); span.textContent=d; el.appendChild(span);
+    if(evts.length){
+      const dotsDiv=document.createElement("div"); dotsDiv.className="cal-dots";
+      evts.forEach(t=>{const dot=document.createElement("div");dot.className="cal-dot";dot.style.background=t==="j"?"#c4837a":t==="jj"?"#7aa4c4":"#88bb88";dotsDiv.appendChild(dot);});
+      el.appendChild(dotsDiv);
+    }
+    el.onclick=()=>openCalModal(key);
+    grid.appendChild(el);
+  }
+}
+
+function openCalModal(key){
+  currentCalKey=key;
+  const parts=key.split("-");
+  document.getElementById("cal-modal-date").textContent=parts[1]+"월 "+parseInt(parts[2])+"일 일정";
+  const evts=calEvents[key]||[];
+  ["j","jj","together"].forEach((t,i)=>{
+    const ids=["btn-j-evt","btn-jj-evt","btn-us-evt"];
+    const btn=document.getElementById(ids[i]);
+    if(evts.includes(t)) btn.style.fontWeight="700"; else btn.style.fontWeight="400";
+  });
+  document.getElementById("cal-modal").classList.add("open");
+}
+
+window.toggleCalEvent = async function(type){
+  if(!calEvents[currentCalKey]) calEvents[currentCalKey]=[];
+  const idx=calEvents[currentCalKey].indexOf(type);
+  if(idx>=0) calEvents[currentCalKey].splice(idx,1);
+  else calEvents[currentCalKey].push(type);
+  if(calEvents[currentCalKey].length===0) delete calEvents[currentCalKey];
+  await setDoc(calRef, calEvents);
+  const evts=calEvents[currentCalKey]||[];
+  ["j","jj","together"].forEach((t,i)=>{
+    const ids=["btn-j-evt","btn-jj-evt","btn-us-evt"];
+    document.getElementById(ids[i]).style.fontWeight=evts.includes(t)?"700":"400";
+  });
+};
+
+window.deleteCalEvents = async function(){
+  delete calEvents[currentCalKey];
+  await setDoc(calRef, calEvents);
+  closeModal("cal-modal");
+  showToast("일정이 삭제됐어요");
+};
+
+// ─── MEMO (Firebase) ───
+const memoRef = doc(db,"shared","memo");
+onSnapshot(memoRef, snap=>{
+  if(snap.exists()){
+    const d=snap.data();
+    if(d.j !== undefined) document.getElementById("memo-j").value=d.j;
+    document.getElementById("memo-jj-display").textContent=d.jj||"--";
+  }
+});
+
+let memoTimer=null;
+window.saveMemo = function(who, val){
+  clearTimeout(memoTimer);
+  memoTimer=setTimeout(async()=>{
+    const snap=await getDoc(memoRef);
+    const cur=snap.exists()?snap.data():{};
+    cur[who]=val;
+    await setDoc(memoRef,cur);
+  },800);
+};
+
+// ─── ALBUM (Firebase + Cloudinary) ───
+window.openNewAlbumModal = function(){
+  document.getElementById("album-title-input").value="";
+  document.getElementById("selected-count").style.display="none";
+  document.getElementById("photo-upload-input").value="";
+  selectedPhotos=[];
+  document.getElementById("album-modal").classList.add("open");
+};
+
+window.handlePhotoSelect = function(input){
+  selectedPhotos=Array.from(input.files);
+  const cnt=document.getElementById("selected-count");
+  if(selectedPhotos.length>0){
+    cnt.textContent=selectedPhotos.length+"장 선택됨 📸";
+    cnt.style.display="block";
+  }
+};
+
+window.saveAlbum = async function(){
+  const title=document.getElementById("album-title-input").value||"새 앨범";
+  if(selectedPhotos.length===0){ showToast("사진을 선택해주세요!"); return; }
+  closeModal("album-modal");
+  const prog=document.getElementById("upload-progress");
+  prog.style.display="block";
+  prog.textContent="사진 업로드 중... (0/"+selectedPhotos.length+")";
+  const urls=[];
+  for(let i=0;i<selectedPhotos.length;i++){
+    const fd=new FormData();
+    fd.append("file",selectedPhotos[i]);
+    fd.append("upload_preset",CLOUDINARY_PRESET);
+    fd.append("folder","jj-luv");
+    try{
+      const r=await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/image/upload`,{method:"POST",body:fd});
+      const data=await r.json();
+      urls.push(data.secure_url);
+      prog.textContent=`사진 업로드 중... (${i+1}/${selectedPhotos.length})`;
+    }catch(e){ showToast("업로드 오류 😢"); }
+  }
+  const albumsCol=collection(db,"albums");
+  await addDoc(albumsCol,{ title, photos:urls, createdAt:new Date().toISOString() });
+  prog.style.display="none";
+  showToast("앨범이 만들어졌어요 💕");
+  selectedPhotos=[];
+};
+
+async function loadAlbums(){
+  const albumsCol=collection(db,"albums");
+  const q=query(albumsCol,orderBy("createdAt","desc"));
+  onSnapshot(q, snap=>{
+    const list=document.getElementById("album-list");
+    if(snap.empty){ list.innerHTML='<div style="text-align:center;padding:40px;font-size:13px;color:#bbb;">앨범이 없어요 💕<br>첫 앨범을 만들어보세요!</div>'; return; }
+    list.innerHTML="";
+    snap.forEach(docSnap=>{
+      const d=docSnap.data();
+      const card=document.createElement("div"); card.className="album-card";
+      const date=d.createdAt?d.createdAt.slice(0,10).replace(/-/g,"."):"";
+      const photosHtml=d.photos.slice(0,6).map(url=>`<div class="photo-item" onclick="openLightbox('${url}')"><img src="${url}" loading="lazy"></div>`).join("");
+      const empty=Array.from({length:Math.max(0,3-d.photos.length)},()=>`<div class="photo-item empty">🖼️</div>`).join("");
+      card.innerHTML=`
+        <div class="album-card-title-bar">${d.title}</div>
+        <div class="album-card-date">${date} · 사진 ${d.photos.length}장</div>
+        <div class="photos-grid">${photosHtml}${d.photos.length<3?empty:""}</div>
+        <div class="album-card-footer">
+          <span class="album-photo-count"></span>
+          <button class="btn-dl" onclick="downloadAlbum(${JSON.stringify(d.photos)})">⬇️ 전체 저장</button>
+        </div>`;
+      list.appendChild(card);
+    });
+  });
+}
+loadAlbums();
+
+window.openLightbox = function(url){
+  currentLightboxUrl=url;
+  document.getElementById("lightbox-img").src=url;
+  document.getElementById("lightbox").classList.add("open");
+};
+window.closeLightbox = function(){ document.getElementById("lightbox").classList.remove("open"); };
+window.downloadPhoto = function(){
+  const a=document.createElement("a"); a.href=currentLightboxUrl; a.download="jj-luv-photo.jpg"; a.target="_blank"; a.click();
+};
+window.downloadAlbum = function(urls){
+  urls.forEach((url,i)=>{ setTimeout(()=>{ const a=document.createElement("a"); a.href=url; a.download="jj-luv-"+i+".jpg"; a.target="_blank"; a.click(); },i*500); });
+  showToast("사진 저장 중... 📥");
+};
+
+// ─── BUDGET (Firebase) ───
+window.openBudgetModal = function(type){
+  currentBudgetType=type;
+  document.getElementById("budget-modal-title").textContent=type==="income"?"💙 입금 기록":"🌸 지출 기록";
+  document.getElementById("budget-amount").value="";
+  document.getElementById("budget-memo-input").value="";
+  document.getElementById("budget-modal").classList.add("open");
+};
+
+window.saveBudget = async function(){
+  const amt=parseInt(document.getElementById("budget-amount").value);
+  const memo=document.getElementById("budget-memo-input").value;
+  if(!amt||amt<=0){ showToast("금액을 입력해주세요!"); return; }
+  const budgetCol=collection(db,"budget");
+  const today=new Date();
+  await addDoc(budgetCol,{ type:currentBudgetType, amount:amt, memo, date:`${today.getMonth()+1}월 ${today.getDate()}일`, createdAt:today.toISOString() });
+  closeModal("budget-modal");
+  showToast(currentBudgetType==="income"?"입금 기록됐어요 💙":"지출 기록됐어요 🌸");
+};
+
+function loadBudget(){
+  const budgetCol=collection(db,"budget");
+  const q=query(budgetCol,orderBy("createdAt","desc"));
+  onSnapshot(q, snap=>{
+    let inc=0, exp=0;
+    const items=[];
+    snap.forEach(d=>{ const dt=d.data(); if(dt.type==="income") inc+=dt.amount; else exp+=dt.amount; items.push({...dt,id:d.id}); });
+    const bal=inc-exp;
+    document.getElementById("b-income").textContent="₩"+inc.toLocaleString();
+    document.getElementById("b-expense").textContent="₩"+exp.toLocaleString();
+    const bEl=document.getElementById("b-balance");
+    bEl.textContent="₩"+Math.abs(bal).toLocaleString()+(bal<0?" (부족)":"");
+    bEl.className="bsum-amount "+(bal>=0?"balance":"minus");
+    const logEl=document.getElementById("budget-log-list");
+    logEl.innerHTML=items.length?items.map(i=>`
+      <div class="blog-item">
+        <div class="blog-left"><div class="blog-memo">${i.memo||"메모 없음"}</div><div class="blog-date">${i.date}</div></div>
+        <div class="blog-amount ${i.type}">${i.type==="income"?"+":"-"}₩${i.amount.toLocaleString()}</div>
+      </div>`).join(''):'<div style="text-align:center;padding:20px;font-size:13px;color:#aaa;">아직 기록이 없어요 💕</div>';
+  });
+}
+loadBudget();
+
+// ─── MODAL CLOSE ───
+document.querySelectorAll(".modal-overlay").forEach(m=>{
+  m.addEventListener("click",e=>{ if(e.target===m) m.classList.remove("open"); });
+});
+
+renderCalendar();
+</script>
+</body>
+</html>
