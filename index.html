@@ -122,12 +122,13 @@ body { font-family: 'Noto Sans KR', sans-serif; background: #f5f0eb; display: fl
 .modal-input { width: 100%; padding: 11px 13px; border: 0.5px solid #ede0d4; border-radius: 10px; font-size: 14px; font-family: 'Noto Sans KR', sans-serif; color: #111; background: #fdf6f0; outline: none; margin-bottom: 10px; }
 .modal-confirm { width: 100%; padding: 14px; background: #c4837a; color: #fff; border: none; border-radius: 14px; font-size: 14px; font-family: 'Noto Sans KR', sans-serif; cursor: pointer; margin-top: 4px; font-weight: 500; }
 
-/* CALENDAR MODAL */
-.cal-event-btns { display: flex; flex-direction: column; gap: 10px; }
-.cal-event-btn { padding: 13px; border: 0.5px solid #ede0d4; border-radius: 12px; font-size: 14px; font-family: 'Noto Sans KR', sans-serif; cursor: pointer; background: #fff; display: flex; align-items: center; gap: 10px; color: #111; }
-.cal-event-btn.active { font-weight: 700; }
-.cal-event-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-.cal-event-btn.delete-btn { color: #c4837a; border-color: #fde0d8; background: #fff8f6; }
+/* CALENDAR EVENT LIST */
+.cal-evt-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #fdf8f5; border-radius: 12px; margin-bottom: 8px; border: 0.5px solid #ede0d4; }
+.cal-evt-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.cal-evt-text { flex: 1; font-size: 13px; color: #111; font-weight: 500; }
+.cal-evt-who { font-size: 11px; color: #aaa; }
+.cal-evt-del { background: none; border: none; color: #ddb0a8; cursor: pointer; font-size: 16px; padding: 0 2px; flex-shrink: 0; }
+.cal-who-btn.selected { font-weight: 700; border-width: 2px !important; }
 
 /* TOAST */
 .toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 20px; border-radius: 20px; font-size: 13px; z-index: 300; display: none; white-space: nowrap; }
@@ -285,23 +286,37 @@ body { font-family: 'Noto Sans KR', sans-serif; background: #f5f0eb; display: fl
   </div>
 </div>
 
+<!-- 날짜 클릭 → 일정 리스트 + 추가 -->
 <div class="modal-overlay" id="cal-modal">
   <div class="modal-sheet">
     <div class="modal-handle"></div>
     <div class="modal-title" id="cal-modal-date"></div>
-    <div class="cal-event-btns">
-      <button class="cal-event-btn" id="btn-j-evt" onclick="toggleCalEvent('j')">
-        <div class="cal-event-dot" style="background:#c4837a;"></div> J의 일정 🌸
+    <!-- 일정 리스트 -->
+    <div id="cal-event-list" style="margin-bottom:14px;"></div>
+    <!-- 일정 추가 버튼 -->
+    <button class="modal-confirm" style="background:#f5eeeb;color:#c4837a;border:0.5px solid #ede0d4;margin-bottom:10px;" onclick="openAddEventForm()">+ 일정 추가</button>
+    <button class="modal-confirm" onclick="closeModal('cal-modal')">닫기</button>
+  </div>
+</div>
+
+<!-- 일정 추가 폼 모달 -->
+<div class="modal-overlay" id="cal-add-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="cal-add-modal-date"></div>
+    <input class="modal-input" type="text" id="cal-event-title" placeholder="일정 제목 (예: 영상통화 💕)">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;">
+      <button class="cal-who-btn" id="who-j" onclick="selectWho('j')" style="padding:12px 6px;border:0.5px solid #e0c0b8;border-radius:12px;background:#fff8f6;font-size:13px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;color:#c4837a;">
+        <div style="width:8px;height:8px;border-radius:50%;background:#c4837a;margin:0 auto 4px;"></div>J 🌸
       </button>
-      <button class="cal-event-btn" id="btn-jj-evt" onclick="toggleCalEvent('jj')">
-        <div class="cal-event-dot" style="background:#7aa4c4;"></div> JJ의 일정 💙
+      <button class="cal-who-btn" id="who-jj" onclick="selectWho('jj')" style="padding:12px 6px;border:0.5px solid #b8d0e0;border-radius:12px;background:#f6f9ff;font-size:13px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;color:#7aa4c4;">
+        <div style="width:8px;height:8px;border-radius:50%;background:#7aa4c4;margin:0 auto 4px;"></div>JJ 💙
       </button>
-      <button class="cal-event-btn" id="btn-us-evt" onclick="toggleCalEvent('together')">
-        <div class="cal-event-dot" style="background:#88bb88;"></div> 우리 함께 💚
+      <button class="cal-who-btn" id="who-together" onclick="selectWho('together')" style="padding:12px 6px;border:0.5px solid #b8d8b8;border-radius:12px;background:#f6fff6;font-size:13px;font-family:'Noto Sans KR',sans-serif;cursor:pointer;color:#5a9a5a;">
+        <div style="width:8px;height:8px;border-radius:50%;background:#88bb88;margin:0 auto 4px;"></div>우리 💚
       </button>
-      <button class="cal-event-btn delete-btn" onclick="deleteCalEvents()">🗑 이 날 일정 모두 삭제</button>
     </div>
-    <button class="modal-confirm" onclick="closeModal('cal-modal')" style="margin-top:14px;">완료</button>
+    <button class="modal-confirm" onclick="addCalEvent()">일정 추가</button>
   </div>
 </div>
 
@@ -418,10 +433,10 @@ window.saveDday = async function(){
 };
 
 // ─── CALENDAR (Firebase) ───
+// calEvents 구조: { "2026-06-11": [ {id, title, who}, ... ] }
 const calRef = doc(db,"shared","calendar");
 onSnapshot(calRef, snap=>{
-  if(snap.exists()) calEvents=snap.data();
-  else calEvents={};
+  calEvents = snap.exists() ? snap.data() : {};
   renderCalendar();
 });
 
@@ -448,7 +463,13 @@ function renderCalendar(){
     const span=document.createElement("span"); span.textContent=d; el.appendChild(span);
     if(evts.length){
       const dotsDiv=document.createElement("div"); dotsDiv.className="cal-dots";
-      evts.forEach(t=>{const dot=document.createElement("div");dot.className="cal-dot";dot.style.background=t==="j"?"#c4837a":t==="jj"?"#7aa4c4":"#88bb88";dotsDiv.appendChild(dot);});
+      // 중복 컬러 제거 후 점 표시
+      const whoSet=[...new Set(evts.map(e=>e.who||e))];
+      whoSet.forEach(w=>{
+        const dot=document.createElement("div"); dot.className="cal-dot";
+        dot.style.background=w==="j"?"#c4837a":w==="jj"?"#7aa4c4":"#88bb88";
+        dotsDiv.appendChild(dot);
+      });
       el.appendChild(dotsDiv);
     }
     el.onclick=()=>openCalModal(key);
@@ -459,28 +480,67 @@ function renderCalendar(){
 function openCalModal(key){
   currentCalKey=key;
   const parts=key.split("-");
-  document.getElementById("cal-modal-date").textContent=parts[1]+"월 "+parseInt(parts[2])+"일 일정";
-  const evts=calEvents[key]||[];
-  ["j","jj","together"].forEach((t,i)=>{
-    const ids=["btn-j-evt","btn-jj-evt","btn-us-evt"];
-    const btn=document.getElementById(ids[i]);
-    if(evts.includes(t)) btn.style.fontWeight="700"; else btn.style.fontWeight="400";
-  });
+  const title=parts[1]+"월 "+parseInt(parts[2])+"일";
+  document.getElementById("cal-modal-date").textContent=title;
+  renderEventList(key);
   document.getElementById("cal-modal").classList.add("open");
 }
 
-window.toggleCalEvent = async function(type){
-  if(!calEvents[currentCalKey]) calEvents[currentCalKey]=[];
-  const idx=calEvents[currentCalKey].indexOf(type);
-  if(idx>=0) calEvents[currentCalKey].splice(idx,1);
-  else calEvents[currentCalKey].push(type);
-  if(calEvents[currentCalKey].length===0) delete calEvents[currentCalKey];
+function renderEventList(key){
+  const evts=calEvents[key]||[];
+  const el=document.getElementById("cal-event-list");
+  if(evts.length===0){
+    el.innerHTML='<div style="text-align:center;font-size:13px;color:#bbb;padding:10px 0;">아직 일정이 없어요 📅</div>';
+    return;
+  }
+  const whoLabel={j:"J 🌸",jj:"JJ 💙",together:"우리 💚"};
+  const whoColor={j:"#c4837a",jj:"#7aa4c4",together:"#88bb88"};
+  el.innerHTML=evts.map((evt,i)=>`
+    <div class="cal-evt-item">
+      <div class="cal-evt-dot" style="background:${whoColor[evt.who||evt]};"></div>
+      <div class="cal-evt-text">${evt.title||whoLabel[evt.who||evt]||"일정"}</div>
+      <span class="cal-evt-who">${whoLabel[evt.who||evt]||""}</span>
+      <button class="cal-evt-del" onclick="deleteCalEvent('${key}',${i})">✕</button>
+    </div>`).join("");
+}
+
+window.deleteCalEvent = async function(key, idx){
+  const evts=calEvents[key]||[];
+  evts.splice(idx,1);
+  if(evts.length===0) delete calEvents[key];
+  else calEvents[key]=evts;
   await setDoc(calRef, calEvents);
-  const evts=calEvents[currentCalKey]||[];
-  ["j","jj","together"].forEach((t,i)=>{
-    const ids=["btn-j-evt","btn-jj-evt","btn-us-evt"];
-    document.getElementById(ids[i]).style.fontWeight=evts.includes(t)?"700":"400";
+  renderEventList(key);
+  showToast("일정이 삭제됐어요");
+};
+
+let selectedWho = "j";
+window.openAddEventForm = function(){
+  const parts=currentCalKey.split("-");
+  document.getElementById("cal-add-modal-date").textContent=parts[1]+"월 "+parseInt(parts[2])+"일 일정 추가";
+  document.getElementById("cal-event-title").value="";
+  selectedWho="j";
+  selectWho("j");
+  document.getElementById("cal-add-modal").classList.add("open");
+};
+
+window.selectWho = function(who){
+  selectedWho=who;
+  ["j","jj","together"].forEach(w=>{
+    const btn=document.getElementById("who-"+w);
+    if(w===who) btn.classList.add("selected"); else btn.classList.remove("selected");
   });
+};
+
+window.addCalEvent = async function(){
+  const title=document.getElementById("cal-event-title").value.trim();
+  if(!title){ showToast("일정 제목을 입력해주세요!"); return; }
+  if(!calEvents[currentCalKey]) calEvents[currentCalKey]=[];
+  calEvents[currentCalKey].push({ title, who:selectedWho, id:Date.now() });
+  await setDoc(calRef, calEvents);
+  closeModal("cal-add-modal");
+  renderEventList(currentCalKey);
+  showToast("일정이 추가됐어요 💕");
 };
 
 window.deleteCalEvents = async function(){
